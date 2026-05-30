@@ -3,14 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Feedback Console</title>
+<title>Customer Feedback</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* ============================================================
-     CONFIG — paste your Apps Script Web App URL here after deploy
-     ============================================================ */
   :root{
     --ink:#0e1f38; --ink-soft:#2a3c57; --paper:#f6f4ef; --card:#ffffff;
     --line:#ded8cc; --line-soft:#ebe6db; --muted:#6f6e67;
@@ -23,85 +20,65 @@
   body{
     font-family:"IBM Plex Sans",sans-serif; color:var(--ink); background:var(--paper);
     line-height:1.5; min-height:100vh;
-    background-image:radial-gradient(var(--line-soft) 1px,transparent 1px);
-    background-size:22px 22px;
+    background-image:radial-gradient(var(--line-soft) 1px,transparent 1px); background-size:22px 22px;
   }
   .wrap{max-width:980px;margin:0 auto;padding:0 20px 80px}
-  .mono{font-family:"IBM Plex Mono",monospace}
   .label{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.12em;
     text-transform:uppercase;color:var(--muted)}
-
-  /* header */
   header{padding:38px 0 22px}
   .brandrow{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
   h1{font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.05}
+  h2{font-size:16px;font-weight:600;margin-bottom:14px}
   .tag{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--accent-ink);
     background:var(--accent-dim);padding:3px 9px;border-radius:4px;letter-spacing:.04em}
   .sub{margin-top:8px;color:var(--muted);font-size:14px;max-width:62ch}
   .rule{margin:20px 0 0;height:0;border-top:2px dashed var(--line);position:relative}
-  .rule::before{content:"";position:absolute;left:0;top:-3px;width:46px;height:4px;
-    background:var(--accent);border-radius:2px}
-
-  /* tabs */
-  .tabs{display:inline-flex;gap:4px;background:#ece7dc;border:1px solid var(--line);
-    padding:4px;border-radius:10px;margin:24px 0 22px}
-  .tab{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;
-    text-transform:uppercase;border:0;background:transparent;color:var(--ink-soft);
-    padding:9px 18px;border-radius:7px;cursor:pointer;transition:all .15s}
+  .rule::before{content:"";position:absolute;left:0;top:-3px;width:46px;height:4px;background:var(--accent);border-radius:2px}
+  .tabs{display:inline-flex;gap:4px;background:#ece7dc;border:1px solid var(--line);padding:4px;border-radius:10px;margin:24px 0 22px;flex-wrap:wrap}
+  .tab{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    border:0;background:transparent;color:var(--ink-soft);padding:9px 16px;border-radius:7px;cursor:pointer;transition:all .15s}
   .tab[aria-selected="true"]{background:var(--ink);color:#fff}
-
-  /* banner */
   .banner{border:1px solid var(--line);background:#fff7ec;border-left:3px solid var(--accent);
     border-radius:0 8px 8px 0;padding:14px 16px;font-size:13.5px;color:var(--ink-soft);margin-bottom:22px}
   .banner code{font-family:"IBM Plex Mono",monospace;background:#f0eadd;padding:1px 5px;border-radius:3px;font-size:12.5px}
   .banner.hide{display:none}
-
-  /* card / panel */
   .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px}
-
-  /* form */
+  .panel+.panel{margin-top:14px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   .field{margin-bottom:16px}
   .field label{display:block;margin-bottom:6px}
   .field .req{color:var(--accent)}
   select,input[type=text],textarea{
-    width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);
-    background:#fcfbf8;border:1px solid var(--line);border-radius:8px;padding:10px 12px;
-    transition:border-color .15s,box-shadow .15s}
-  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);
-    box-shadow:0 0 0 3px var(--accent-dim)}
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--ink);background:#fcfbf8;
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;transition:border-color .15s,box-shadow .15s}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
   select:disabled{background:#f0ece3;color:var(--muted);cursor:not-allowed}
   textarea{resize:vertical;min-height:96px}
   .hint{font-size:12px;color:var(--muted);margin-top:5px}
-  .actions{display:flex;align-items:center;gap:14px;margin-top:6px}
-  .btn{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.06em;
-    text-transform:uppercase;border:0;border-radius:8px;padding:12px 22px;cursor:pointer;
-    transition:transform .08s,filter .15s}
+  .actions{display:flex;align-items:center;gap:14px;margin-top:6px;flex-wrap:wrap}
+  .btn{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;
+    border:0;border-radius:8px;padding:12px 22px;cursor:pointer;transition:transform .08s,filter .15s}
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--accent);color:#fff}
   .btn-primary:hover{filter:brightness(1.05)}
   .btn-primary:disabled{background:#c9c3b6;cursor:not-allowed;filter:none}
-  .formmsg{font-size:13.5px;font-weight:500}
-  .formmsg.ok{color:var(--ok)} .formmsg.err{color:var(--err)}
-
-  /* filter bar */
-  .filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
-  .filters .field{margin:0}
-  .searchrow{display:flex;gap:12px;align-items:center;margin:14px 0 6px}
-  .searchrow input{flex:1}
-  .count{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);
-    white-space:nowrap;letter-spacing:.04em}
+  .btn-ink{background:var(--ink);color:#fff}
+  .btn-ink:hover{filter:brightness(1.15)}
   .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft)}
   .btn-ghost:hover{border-color:var(--ink-soft)}
-
-  /* feedback list */
+  .btn-sm{padding:9px 14px}
+  .formmsg{font-size:13.5px;font-weight:500}
+  .formmsg.ok{color:var(--ok)} .formmsg.err{color:var(--err)}
+  .filters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:8px}
+  .filters .field{margin:0}
+  .searchrow{display:flex;gap:10px;align-items:center;margin:14px 0 6px;flex-wrap:wrap}
+  .searchrow input{flex:1;min-width:160px}
+  .count{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap;letter-spacing:.04em}
   .list{margin-top:18px;display:flex;flex-direction:column;gap:12px}
-  .item{background:var(--card);border:1px solid var(--line);border-radius:10px;
-    padding:16px 18px;position:relative;overflow:hidden}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
   .item .stripe{position:absolute;left:0;top:0;bottom:0;width:4px}
   .item .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-  .badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.07em;
-    text-transform:uppercase;padding:3px 8px;border-radius:4px;font-weight:500}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:4px;font-weight:500}
   .b-sop{background:var(--slate-dim);color:#1e3a66}
   .b-req{background:var(--teal-dim);color:#0a5440}
   .b-request{background:var(--accent-dim);color:var(--accent-ink)}
@@ -115,15 +92,19 @@
   .chip{font-size:11.5px;color:var(--muted);background:#f1ece1;padding:2px 8px;border-radius:20px}
   .by{font-size:12px;color:var(--muted)}
   .empty{text-align:center;color:var(--muted);padding:46px 20px;font-size:14px}
-  .spinner{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);
-    border-radius:50%;animation:spin .7s linear infinite;margin:30px auto}
+  .spinner{width:22px;height:22px;border:2.5px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;margin:30px auto}
   @keyframes spin{to{transform:rotate(360deg)}}
   .hidden{display:none}
-  @media(max-width:680px){
-    .grid2{grid-template-columns:1fr}
-    .filters{grid-template-columns:1fr 1fr}
-    h1{font-size:25px}
-  }
+  /* directory */
+  .addrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+  .addrow .field{margin:0;flex:1;min-width:140px}
+  .dircust{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px}
+  .dircust .cn{font-weight:600;font-size:15px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .dircust .cn .ct{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--muted);font-weight:400}
+  .sitechip{font-family:"IBM Plex Mono",monospace;font-size:12px;color:#1e3a66;background:var(--slate-dim);
+    padding:3px 9px;border-radius:5px;letter-spacing:.04em}
+  .nosites{font-size:12.5px;color:var(--muted);font-style:italic}
+  @media(max-width:680px){.grid2{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}h1{font-size:25px}}
 </style>
 </head>
 <body>
@@ -133,26 +114,25 @@
       <h1>Feedback&nbsp;Console</h1>
       <span class="tag">OPS &middot; INTERNAL</span>
     </div>
-    <p class="sub">Capture customer SOPs, requirements, and requests in one place — then filter to exactly what your team needs.</p>
+    <p class="sub">Capture customer SOPs, requirements, and requests — manage your customer directory, filter, and export.</p>
     <div class="rule"></div>
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab" id="tab-submit" role="tab" aria-selected="true" onclick="showTab('submit')">Add feedback</button>
-    <button class="tab" id="tab-browse" role="tab" aria-selected="false" onclick="showTab('browse')">Browse</button>
+    <button class="tab" id="tab-browse" role="tab" aria-selected="true" onclick="showTab('browse')">Browse</button>
+    <button class="tab" id="tab-submit" role="tab" aria-selected="false" onclick="showTab('submit')">Add feedback</button>
+    <button class="tab" id="tab-dir" role="tab" aria-selected="false" onclick="showTab('dir')">Customers &amp; sites</button>
   </div>
 
   <div id="setup-banner" class="banner hide"></div>
 
   <!-- ===================== SUBMIT ===================== -->
-  <section id="view-submit">
+  <section id="view-submit" class="hidden">
     <div class="panel">
       <div class="grid2">
         <div class="field">
           <label class="label" for="f-customer">Customer</label>
-          <select id="f-customer" onchange="syncSites()">
-            <option value="">— none (general) —</option>
-          </select>
+          <select id="f-customer" onchange="syncSites()"><option value="">— none (general) —</option></select>
           <div class="hint">Leave blank for feedback that applies everywhere.</div>
         </div>
         <div class="field">
@@ -165,9 +145,7 @@
         <label class="label" for="f-type">Type <span class="req">*</span></label>
         <select id="f-type">
           <option value="">— select —</option>
-          <option>Current SOP</option>
-          <option>Requirement</option>
-          <option>Request</option>
+          <option>Current SOP</option><option>Requirement</option><option>Request</option>
         </select>
       </div>
       <div class="field">
@@ -193,7 +171,7 @@
   </section>
 
   <!-- ===================== BROWSE ===================== -->
-  <section id="view-browse" class="hidden">
+  <section id="view-browse">
     <div class="panel">
       <div class="filters">
         <div class="field">
@@ -207,27 +185,61 @@
         <div class="field">
           <label class="label" for="x-type">Type</label>
           <select id="x-type" onchange="render()">
-            <option value="">All</option>
-            <option>Current SOP</option><option>Requirement</option><option>Request</option>
+            <option value="">All</option><option>Current SOP</option><option>Requirement</option><option>Request</option>
           </select>
         </div>
         <div class="field">
           <label class="label" for="x-scope">Scope</label>
           <select id="x-scope" onchange="render()">
-            <option value="">All</option>
-            <option>General</option><option>Customer-specific</option><option>Site-specific</option>
+            <option value="">All</option><option>General</option><option>Customer-specific</option><option>Site-specific</option>
           </select>
         </div>
       </div>
       <div class="searchrow">
         <input type="text" id="x-search" placeholder="Search feedback, tags, names…" oninput="render()">
-        <button class="btn btn-ghost" onclick="clearFilters()">Reset</button>
-        <button class="btn btn-ghost" onclick="loadData()" title="Reload">Refresh</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Reset</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadData()">Refresh</button>
+        <button class="btn btn-ink btn-sm" onclick="downloadCSV()">Download CSV</button>
         <span class="count" id="count"></span>
       </div>
     </div>
     <div id="list" class="list"></div>
     <div id="browseState"></div>
+  </section>
+
+  <!-- ===================== DIRECTORY ===================== -->
+  <section id="view-dir" class="hidden">
+    <div class="panel">
+      <h2>Add a customer</h2>
+      <div class="addrow">
+        <div class="field">
+          <label class="label" for="d-customer">Customer name</label>
+          <input type="text" id="d-customer" placeholder="e.g. Signature">
+        </div>
+        <button class="btn btn-primary" id="addCustBtn" onclick="addCustomer()">Add customer</button>
+      </div>
+      <div class="formmsg" id="custMsg" style="margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <h2>Add a site to a customer</h2>
+      <div class="addrow">
+        <div class="field">
+          <label class="label" for="d-sitecust">Customer</label>
+          <select id="d-sitecust"></select>
+        </div>
+        <div class="field">
+          <label class="label" for="d-site">Site code</label>
+          <input type="text" id="d-site" placeholder="e.g. JFK">
+        </div>
+        <button class="btn btn-primary" id="addSiteBtn" onclick="addSite()">Add site</button>
+      </div>
+      <div class="hint" style="margin-top:8px">A site can belong to more than one customer — add it under each (like TEB under Atlantic and Jet).</div>
+      <div class="formmsg" id="siteMsg" style="margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <h2>Directory</h2>
+      <div id="dirList"></div>
+    </div>
   </section>
 </div>
 
@@ -241,170 +253,227 @@ const CONFIG = {
   passcode:  ""           // leave "" if you didn't set one
 };
 
-const CUSTOMERS = {
-  "Pentastar": ["PTK"],
-  "Atlantic":  ["BNA","TEB"],
-  "Jet":       ["PBI","TEB"],
-  "Execaire":  ["YYZ"],
-  "Southwest": ["GRR","MCO"],
-  "Gatwick":   ["LGW"]
+// Used only for the offline preview / before the URL is set. Once connected,
+// the live list comes from your sheet (the "Customers & sites" tab manages it).
+const FALLBACK_DIR = {
+  "Pentastar":["PTK"],"Atlantic":["BNA","TEB"],"Jet":["PBI","TEB"],
+  "Execaire":["YYZ"],"Southwest":["GRR","MCO"],"Gatwick":["LGW"]
 };
 
-let DATA = [];
+let DIRECTORY = {};   // { customer: [sites] }
+let DATA = [];        // feedback rows
+let FILTERED = [];    // rows currently shown (for CSV)
 
 /* ---------- init ---------- */
 function init(){
-  const cust = Object.keys(CUSTOMERS);
-  const fc = document.getElementById('f-customer');
-  const xc = document.getElementById('x-customer');
-  cust.forEach(c=>{
-    fc.insertAdjacentHTML('beforeend', `<option>${c}</option>`);
-    xc.insertAdjacentHTML('beforeend', `<option>${c}</option>`);
-  });
-  const xs = document.getElementById('x-site');
-  [...new Set(Object.values(CUSTOMERS).flat())].sort().forEach(s=>{
-    xs.insertAdjacentHTML('beforeend', `<option>${s}</option>`);
-  });
   if(!CONFIG.webAppUrl){
-    const b = document.getElementById('setup-banner');
-    b.classList.remove('hide');
-    b.innerHTML = 'Not connected yet. Open <code>index.html</code>, paste your Apps Script Web App URL into '+
-      '<code>CONFIG.webAppUrl</code>, then re-upload. Until then, submitting and browsing won\'t work.';
+    const b=document.getElementById('setup-banner'); b.classList.remove('hide');
+    b.innerHTML='Not connected yet. Paste your Apps Script Web App URL into <code>CONFIG.webAppUrl</code> in <code>index.html</code>, then re-upload. Until then this shows sample data only.';
   }
-  loadData();
+  loadDirectory().then(loadData);
+}
+
+/* ---------- directory ---------- */
+async function loadDirectory(){
+  try{
+    if(!CONFIG.webAppUrl) throw new Error('no url');
+    const url=CONFIG.webAppUrl+'?action=directory'+(CONFIG.passcode?('&passcode='+encodeURIComponent(CONFIG.passcode)):'');
+    const out=await (await fetch(url)).json();
+    if(out.status==='error') throw new Error(out.message);
+    const map={}; (out.customers||[]).forEach(c=>map[c]=[]);
+    (out.sites||[]).forEach(s=>{ (map[s.customer]=map[s.customer]||[]).push(s.site); });
+    DIRECTORY=map;
+  }catch(_){ DIRECTORY=JSON.parse(JSON.stringify(FALLBACK_DIR)); }
+  populateDropdowns(); renderDirectory();
+}
+
+function sortedCustomers(){ return Object.keys(DIRECTORY).sort((a,b)=>a.localeCompare(b)); }
+function allSites(){ return [...new Set(Object.values(DIRECTORY).flat())].sort(); }
+
+function fillSelect(sel, items, firstLabel){
+  const cur=sel.value;
+  sel.innerHTML='<option value="">'+firstLabel+'</option>';
+  items.forEach(i=>sel.insertAdjacentHTML('beforeend',`<option>${esc(i)}</option>`));
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+function populateDropdowns(){
+  const cust=sortedCustomers();
+  fillSelect(document.getElementById('f-customer'), cust, '— none (general) —');
+  fillSelect(document.getElementById('x-customer'), cust, 'All');
+  fillSelect(document.getElementById('x-site'), allSites(), 'All');
+  // add-site customer picker (no "none" option)
+  const sc=document.getElementById('d-sitecust'); const cur=sc.value;
+  sc.innerHTML=''; cust.forEach(c=>sc.insertAdjacentHTML('beforeend',`<option>${esc(c)}</option>`));
+  if([...sc.options].some(o=>o.value===cur)) sc.value=cur;
+  syncSites();
+}
+function renderDirectory(){
+  const el=document.getElementById('dirList'); const cust=sortedCustomers();
+  if(!cust.length){ el.innerHTML='<div class="empty">No customers yet. Add one above.</div>'; return; }
+  el.innerHTML=cust.map(c=>{
+    const sites=(DIRECTORY[c]||[]).slice().sort();
+    const chips=sites.length?sites.map(s=>`<span class="sitechip">${esc(s)}</span>`).join(' ')
+      :'<span class="nosites">no sites yet</span>';
+    return `<div class="dircust"><div class="cn">${esc(c)} <span class="ct">${sites.length} site${sites.length===1?'':'s'}</span></div><div class="tags">${chips}</div></div>`;
+  }).join('');
+}
+
+async function postAction(payload){
+  payload.passcode=CONFIG.passcode;
+  const res=await fetch(CONFIG.webAppUrl,{method:'POST',body:JSON.stringify(payload)});
+  let out={}; try{ out=await res.json(); }catch(_){ out={status:'ok'}; }
+  if(out.status==='error') throw new Error(out.message||'Server error');
+  return out;
+}
+async function addCustomer(){
+  const msg=document.getElementById('custMsg'); msg.textContent='';
+  const name=document.getElementById('d-customer').value.trim();
+  if(!name){ msg.className='formmsg err'; msg.textContent='Enter a customer name.'; return; }
+  if(!CONFIG.webAppUrl){ msg.className='formmsg err'; msg.textContent='No Web App URL configured yet.'; return; }
+  const btn=document.getElementById('addCustBtn'); btn.disabled=true; btn.textContent='Adding…';
+  try{ await postAction({action:'addCustomer',customer:name});
+    document.getElementById('d-customer').value='';
+    msg.className='formmsg ok'; msg.textContent='Added “'+name+'”.';
+    await loadDirectory();
+  }catch(e){ msg.className='formmsg err'; msg.textContent='Failed: '+e.message; }
+  finally{ btn.disabled=false; btn.textContent='Add customer'; }
+}
+async function addSite(){
+  const msg=document.getElementById('siteMsg'); msg.textContent='';
+  const customer=document.getElementById('d-sitecust').value;
+  const site=document.getElementById('d-site').value.trim();
+  if(!customer){ msg.className='formmsg err'; msg.textContent='Add a customer first.'; return; }
+  if(!site){ msg.className='formmsg err'; msg.textContent='Enter a site code.'; return; }
+  if(!CONFIG.webAppUrl){ msg.className='formmsg err'; msg.textContent='No Web App URL configured yet.'; return; }
+  const btn=document.getElementById('addSiteBtn'); btn.disabled=true; btn.textContent='Adding…';
+  try{ await postAction({action:'addSite',customer,site});
+    document.getElementById('d-site').value='';
+    msg.className='formmsg ok'; msg.textContent='Added '+site+' to '+customer+'.';
+    await loadDirectory();
+  }catch(e){ msg.className='formmsg err'; msg.textContent='Failed: '+e.message; }
+  finally{ btn.disabled=false; btn.textContent='Add site'; }
 }
 
 /* ---------- tabs ---------- */
 function showTab(which){
-  const sub = which==='submit';
-  document.getElementById('view-submit').classList.toggle('hidden', !sub);
-  document.getElementById('view-browse').classList.toggle('hidden', sub);
-  document.getElementById('tab-submit').setAttribute('aria-selected', sub);
-  document.getElementById('tab-browse').setAttribute('aria-selected', !sub);
-  if(!sub) render();
+  document.getElementById('view-submit').classList.toggle('hidden', which!=='submit');
+  document.getElementById('view-browse').classList.toggle('hidden', which!=='browse');
+  document.getElementById('view-dir').classList.toggle('hidden', which!=='dir');
+  document.getElementById('tab-submit').setAttribute('aria-selected', which==='submit');
+  document.getElementById('tab-browse').setAttribute('aria-selected', which==='browse');
+  document.getElementById('tab-dir').setAttribute('aria-selected', which==='dir');
+  if(which==='browse') render();
 }
 
-/* ---------- dependent site dropdowns ---------- */
+/* ---------- dependent site dropdowns (submit form) ---------- */
 function syncSites(){
-  const c = document.getElementById('f-customer').value;
-  const sel = document.getElementById('f-site');
-  sel.innerHTML = '<option value="">— none (customer-wide) —</option>';
-  if(c && CUSTOMERS[c]){
-    CUSTOMERS[c].forEach(s=> sel.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
-    sel.disabled = false;
-  } else { sel.disabled = true; sel.innerHTML='<option value="">— pick a customer first —</option>'; }
+  const c=document.getElementById('f-customer').value;
+  const sel=document.getElementById('f-site');
+  if(c && DIRECTORY[c]){
+    sel.innerHTML='<option value="">— none (customer-wide) —</option>';
+    DIRECTORY[c].slice().sort().forEach(s=>sel.insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+    sel.disabled=false;
+  }else{ sel.disabled=true; sel.innerHTML='<option value="">— pick a customer first —</option>'; }
 }
 function syncFilterSites(){
-  const c = document.getElementById('x-customer').value;
-  const sel = document.getElementById('x-site');
-  const sites = c ? CUSTOMERS[c] : [...new Set(Object.values(CUSTOMERS).flat())].sort();
-  sel.innerHTML = '<option value="">All</option>';
-  sites.forEach(s=> sel.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+  const c=document.getElementById('x-customer').value;
+  const sites=c?(DIRECTORY[c]||[]).slice().sort():allSites();
+  fillSelect(document.getElementById('x-site'), sites, 'All');
 }
 
 /* ---------- submit ---------- */
 async function submitFeedback(){
-  const msg = document.getElementById('formMsg'); msg.textContent='';
-  const type = document.getElementById('f-type').value;
-  const feedback = document.getElementById('f-feedback').value.trim();
-  if(!type || !feedback){ msg.className='formmsg err'; msg.textContent='Type and feedback are required.'; return; }
+  const msg=document.getElementById('formMsg'); msg.textContent='';
+  const type=document.getElementById('f-type').value;
+  const feedback=document.getElementById('f-feedback').value.trim();
+  if(!type||!feedback){ msg.className='formmsg err'; msg.textContent='Type and feedback are required.'; return; }
   if(!CONFIG.webAppUrl){ msg.className='formmsg err'; msg.textContent='No Web App URL configured yet.'; return; }
-  const payload = {
-    customer: document.getElementById('f-customer').value,
-    site: document.getElementById('f-site').value,
-    type, feedback,
-    tags: document.getElementById('f-tags').value.trim(),
-    submittedBy: document.getElementById('f-by').value.trim(),
-    passcode: CONFIG.passcode
-  };
-  const btn = document.getElementById('submitBtn');
-  btn.disabled=true; btn.textContent='Submitting…';
+  const btn=document.getElementById('submitBtn'); btn.disabled=true; btn.textContent='Submitting…';
   try{
-    const res = await fetch(CONFIG.webAppUrl, { method:'POST', body: JSON.stringify(payload) });
-    let out={}; try{ out = await res.json(); }catch(_){ out={status:'ok'}; }
-    if(out.status==='error') throw new Error(out.message||'Server error');
+    await postAction({action:'feedback',
+      customer:document.getElementById('f-customer').value,
+      site:document.getElementById('f-site').value,
+      type, feedback,
+      tags:document.getElementById('f-tags').value.trim(),
+      submittedBy:document.getElementById('f-by').value.trim()});
     msg.className='formmsg ok'; msg.textContent='Logged. Thanks!';
-    document.getElementById('f-feedback').value='';
-    document.getElementById('f-tags').value='';
-    document.getElementById('f-type').value='';
+    document.getElementById('f-feedback').value=''; document.getElementById('f-tags').value=''; document.getElementById('f-type').value='';
     loadData();
-  }catch(err){
-    msg.className='formmsg err'; msg.textContent='Could not submit: '+err.message;
-  }finally{
-    btn.disabled=false; btn.textContent='Submit feedback';
-  }
+  }catch(e){ msg.className='formmsg err'; msg.textContent='Could not submit: '+e.message; }
+  finally{ btn.disabled=false; btn.textContent='Submit feedback'; }
 }
 
-/* ---------- load + render ---------- */
+/* ---------- load + render feedback ---------- */
 async function loadData(){
-  const state = document.getElementById('browseState');
-  const list = document.getElementById('list');
+  const state=document.getElementById('browseState'); const list=document.getElementById('list');
   list.innerHTML=''; state.innerHTML='<div class="spinner"></div>';
   if(!CONFIG.webAppUrl){ state.innerHTML='<div class="empty">Connect your Web App URL to load feedback.</div>'; return; }
   try{
-    const url = CONFIG.webAppUrl + (CONFIG.passcode ? ('?passcode='+encodeURIComponent(CONFIG.passcode)) : '');
-    const res = await fetch(url);
-    const out = await res.json();
+    const url=CONFIG.webAppUrl+(CONFIG.passcode?('?passcode='+encodeURIComponent(CONFIG.passcode)):'');
+    const out=await (await fetch(url)).json();
     if(out.status==='error') throw new Error(out.message||'Server error');
-    DATA = out.rows || [];
-    state.innerHTML=''; render();
-  }catch(err){
-    state.innerHTML='<div class="empty">Couldn\'t load feedback: '+err.message+'</div>';
-  }
+    DATA=out.rows||[]; state.innerHTML=''; render();
+  }catch(e){ state.innerHTML='<div class="empty">Couldn\'t load feedback: '+e.message+'</div>'; }
 }
 
 function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-function fmtDate(v){ const d=new Date(v); return isNaN(d)? '' : d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+function fmtDate(v){ const d=new Date(v); return isNaN(d)?'':d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
 function typeClass(t){ return t==='Current SOP'?'b-sop':t==='Requirement'?'b-req':'b-request'; }
 function typeStripe(t){ return t==='Current SOP'?'#34507a':t==='Requirement'?'#0f6e56':'#e8590c'; }
 
-function render(){
-  const fc=document.getElementById('x-customer').value;
-  const fs=document.getElementById('x-site').value;
-  const ft=document.getElementById('x-type').value;
-  const fp=document.getElementById('x-scope').value;
+function currentFilter(){
+  const fc=document.getElementById('x-customer').value, fs=document.getElementById('x-site').value;
+  const ft=document.getElementById('x-type').value, fp=document.getElementById('x-scope').value;
   const q=document.getElementById('x-search').value.trim().toLowerCase();
-  const rows = DATA.filter(r=>{
-    if(fc && r.customer!==fc) return false;
-    if(fs && r.site!==fs) return false;
-    if(ft && r.type!==ft) return false;
-    if(fp && r.scope!==fp) return false;
-    if(q){
-      const hay=(r.feedback+' '+r.tags+' '+r.submittedBy+' '+r.customer+' '+r.site).toLowerCase();
-      if(!hay.includes(q)) return false;
-    }
+  return DATA.filter(r=>{
+    if(fc&&r.customer!==fc) return false;
+    if(fs&&r.site!==fs) return false;
+    if(ft&&r.type!==ft) return false;
+    if(fp&&r.scope!==fp) return false;
+    if(q){ const hay=(r.feedback+' '+r.tags+' '+r.submittedBy+' '+r.customer+' '+r.site).toLowerCase(); if(!hay.includes(q)) return false; }
     return true;
   });
-  document.getElementById('count').textContent = rows.length+' of '+DATA.length;
+}
+function render(){
+  FILTERED=currentFilter();
+  document.getElementById('count').textContent=FILTERED.length+' of '+DATA.length;
   const list=document.getElementById('list');
   if(!DATA.length){ list.innerHTML='<div class="empty">No feedback yet. Add the first item from the “Add feedback” tab.</div>'; return; }
-  if(!rows.length){ list.innerHTML='<div class="empty">Nothing matches these filters.</div>'; return; }
-  list.innerHTML = rows.map(r=>{
-    const loc = [r.customer, r.site].filter(Boolean).join(' · ') || 'General';
-    const tags = (r.tags||'').split(',').map(t=>t.trim()).filter(Boolean)
-      .map(t=>`<span class="chip">${esc(t)}</span>`).join('');
-    return `<article class="item">
-      <span class="stripe" style="background:${typeStripe(r.type)}"></span>
+  if(!FILTERED.length){ list.innerHTML='<div class="empty">Nothing matches these filters.</div>'; return; }
+  list.innerHTML=FILTERED.map(r=>{
+    const loc=[r.customer,r.site].filter(Boolean).join(' · ')||'General';
+    const tags=(r.tags||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="chip">${esc(t)}</span>`).join('');
+    return `<article class="item"><span class="stripe" style="background:${typeStripe(r.type)}"></span>
       <div class="top">
         <span class="badge ${typeClass(r.type)}">${esc(r.type)}</span>
         <span class="badge b-scope">${esc(r.scope||'')}</span>
         ${r.status?`<span class="badge b-status">${esc(r.status)}</span>`:''}
-        <span class="loc">${esc(loc)}</span>
-        <span class="when">${esc(fmtDate(r.timestamp))}</span>
+        <span class="loc">${esc(loc)}</span><span class="when">${esc(fmtDate(r.timestamp))}</span>
       </div>
       <div class="body">${esc(r.feedback)}</div>
-      <div class="meta">
-        <div class="tags">${tags}</div>
-        ${r.submittedBy?`<span class="by">— ${esc(r.submittedBy)}</span>`:''}
-      </div>
+      <div class="meta"><div class="tags">${tags}</div>${r.submittedBy?`<span class="by">— ${esc(r.submittedBy)}</span>`:''}</div>
     </article>`;
   }).join('');
 }
-
 function clearFilters(){
   ['x-customer','x-site','x-type','x-scope'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('x-search').value='';
-  syncFilterSites(); render();
+  document.getElementById('x-search').value=''; syncFilterSites(); render();
+}
+
+/* ---------- CSV export of the filtered set ---------- */
+function downloadCSV(){
+  const rows=FILTERED.length?FILTERED:currentFilter();
+  if(!rows.length){ alert('Nothing to export with the current filters.'); return; }
+  const head=['Date','Customer','Site','Scope','Type','Feedback','Tags','Status','Submitted by'];
+  const cell=v=>{ v=(v==null?'':String(v)); return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
+  const lines=[head.join(',')];
+  rows.forEach(r=>lines.push([fmtDate(r.timestamp),r.customer,r.site,r.scope,r.type,r.feedback,r.tags,r.status,r.submittedBy].map(cell).join(',')));
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  const d=new Date().toISOString().slice(0,10);
+  a.href=URL.createObjectURL(blob); a.download='feedback_'+d+'.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 
 init();
